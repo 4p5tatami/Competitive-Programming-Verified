@@ -1,16 +1,18 @@
 # Segment Tree
 
-It is the data structure for [monoids](https://en.wikipedia.org/wiki/Monoid) $(S, \cdot: S \times S \to S, e \in S)$, i.e., the algebraic structure that satisfies the following properties.
+It is a data structure defined over a [monoid](https://en.wikipedia.org/wiki/Monoid)
+$(S, \cdot, e)$, where $\cdot: S \times S \to S$ and $e \in S$,
+satisfying the following properties:
 
-- associativity: $(a \cdot b) \cdot c$ = $a \cdot (b \cdot c)$ for all $a, b, c \in S$
-- existence of the identity element: $a \cdot e$ = $e \cdot a$ = $a$ for all $a \in S$
+- **Associativity:** $\forall x, y, z \in S,\ (x \cdot y) \cdot z = x \cdot (y \cdot z)$.
+- **Identity:** $\forall x \in S,\ x \cdot e = e \cdot x = x$.
 
-Given an array $a$ of length $n$, it processes the following queries in $O(\log n)$ time.
+Given an array $a$ of length $n$ containing elements of $S$,
+it supports the following operations in $O(\log n)$ time:
 
-- Updating an element
-- Calculating the product of the elements of an interval
-
-For this document, we assume that the `merge` operation works in constant time. If it works in $O(T)$ time, each time complexity in this document is multiplied by $O(T)$.
+- **Point update:** Replace the element at a given index with a new value.
+- **Range query:** Compute the aggregate of the elements in a given interval
+  under the monoid operation $\cdot$.
 
 ## Constructor
 
@@ -18,13 +20,15 @@ For this document, we assume that the `merge` operation works in constant time. 
 | --- | --- |
 | `segtree(int n, T id, F merge)` | `SegTree::new(n: usize, id: T, merge: F) -> Self` |
 
-The following should be defined.
+The following should be defined:
 
 - The type `T`
 - The binary operation `merge`
 - The identity element `id`
 
-For example, for Range Minimum Query, the definitions are as follows.
+Creates a segment tree of length `n`, with all elements initialized to `id`.
+
+Examples for Range Minimum Query:
 
 ### C++
 ```cpp
@@ -48,8 +52,6 @@ fn main() {
     let _seg = SegTree::new(10, id, min);
 }
 ```
-
-It creates an array `a` of length `n`. All the elements are initialized to `id`.
 
 ### Constraints
 
@@ -116,4 +118,4 @@ To be implemented.
 
 ## Reference
 
-This page follows the wording and layout of the [AtCoder Library segment tree documentation](https://atcoder.github.io/ac-library/production/document_en/segtree.html).
+This page follows the layout of the [AtCoder Library segment tree documentation](https://atcoder.github.io/ac-library/production/document_en/segtree.html).

@@ -27,10 +27,11 @@ class segtree {
         }
 
         auto tm = (tl + tr) / 2;
-        build_rec(a, v*2, tl, tm);
-        build_rec(a, v*2 + 1, tm + 1, tr);
 
-        t[v] = merge(t[v*2], t[v*2 + 1]);
+        build_rec(a, v * 2, tl, tm);
+        build_rec(a, v * 2 + 1, tm + 1, tr);
+
+        t[v] = merge(t[v * 2], t[v * 2 + 1]);
 
     }
 
@@ -42,10 +43,11 @@ class segtree {
         }
 
         auto tm = (tl + tr) / 2;
-        if(pos <= tm) update_rec(v*2, tl, tm, pos, val);
-        else update_rec(v*2 + 1, tm + 1, tr, pos, val);
 
-        t[v] = merge(t[v*2], t[v*2 + 1]);
+        if(pos <= tm) update_rec(v * 2, tl, tm, pos, val);
+        else update_rec(v * 2 + 1, tm + 1, tr, pos, val);
+
+        t[v] = merge(t[v * 2], t[v * 2 + 1]);
 
     }
 
@@ -55,8 +57,9 @@ class segtree {
         if(l <= tl and tr <= r) return t[v];
 
         auto tm = (tl + tr) / 2;
-        T Lchild = query_rec(v*2, tl, tm, l, r);
-        T Rchild = query_rec(v*2 + 1, tm + 1, tr, l, r);
+
+        T Lchild = query_rec(v * 2, tl, tm, l, r);
+        T Rchild = query_rec(v * 2 + 1, tm + 1, tr, l, r);
 
         return merge(Lchild, Rchild);
 
@@ -77,7 +80,7 @@ public:
                 " (got " + std::to_string(n) + ")");
         }
 
-        t.assign(4ULL*n + 1, id);
+        t.assign(4ULL * n + 1, id);
 
     }
 
