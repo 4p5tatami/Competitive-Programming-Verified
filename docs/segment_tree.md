@@ -10,7 +10,7 @@ Given an array $a$ of length $n$, it processes the following queries in $O(\log 
 - Updating an element
 - Calculating the product of the elements of an interval
 
-For simplicity, in this document, we assume that `merge`, element copies, and assignments work in constant time. If these operations work in $O(T)$ time, each time complexity appear in this document is multipled by $O(T)$.
+For this document, we assume that the `merge` operation works in constant time. If it works in $O(T)$ time, each time complexity in this document is multiplied by $O(T)$.
 
 ## Constructor
 
@@ -98,11 +98,13 @@ It assigns $x$ to `a[p]`.
 | --- | --- |
 | `T query(int l, int r)` | `query(&self, l: usize, r: usize) -> T` |
 
-It returns $a_L \cdot \ldots \cdot a_R$, assuming the properties of the monoid. It returns `id` if $L > R$.
-
 ### Constraints
 
-- $[l,r]$, $L = \max(1,l)$, $R = \min(n,r)$
+- None.
+
+### Return value
+
+Let $L = \max(1,l)$ and $R = \min(n,r)$. It returns the left-to-right fold of $a_L, \ldots, a_R$ under $\cdot$, starting from `id`, or `id` if $L > R$.
 
 ### Complexity
 
