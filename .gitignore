@@ -12,3 +12,6 @@
 /rust/target/
 /lean/.lake/
 /lean/build/
+
+# Local agent instructions
+AGENTS.md
