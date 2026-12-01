@@ -10,10 +10,7 @@ The following properties must hold:
 - **Identity:** $F$ contains the identity mapping $\mathrm{id}$, such that $\forall x\in S,\ \forall k\geq 1,\ \mathrm{id}(x,k)=x$.
 - **Closure under composition:** $\forall f,g\in F,\ f\circ g\in F$, where $(f\circ g)(x,k)=f(g(x,k),k)$.
 - **Distributivity:** Every mapping in $F$ distributes over the monoid operation with respect to segment lengths, i.e., $\forall f\in F,\ \forall x,y\in S,\ \forall m,n\geq 1,$
-
-  ```math
-  f(x\cdot y,m+n)=f(x,m)\cdot f(y,n)
-  ```
+  $f(x\cdot y,m+n)=f(x,m)\cdot f(y,n)$.
 
 Given an array of $N$ elements of $S$, it supports the following operations in $O(\log N)$ time:
 
