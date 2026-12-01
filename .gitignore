@@ -1,0 +1,14 @@
+# Local source archives and scratch programs
+/cpp/temp/
+/cpp/main
+/cpp/main.cpp
+/rust-playground/
+
+# Editor settings and generated files
+/.idea/
+/.vscode/
+/build/
+/cpp/build/
+/rust/target/
+/lean/.lake/
+/lean/build/
