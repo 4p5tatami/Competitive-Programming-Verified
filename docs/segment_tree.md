@@ -1,4 +1,4 @@
-# Segtree
+# Segment Tree
 
 It is the data structure for [monoids](https://en.wikipedia.org/wiki/Monoid) $(S, \cdot: S \times S \to S, e \in S)$, i.e., the algebraic structure that satisfies the following properties.
 
