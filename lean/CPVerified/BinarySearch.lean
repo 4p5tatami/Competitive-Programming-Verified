@@ -4,10 +4,10 @@ def IsMonotoneOn (l r : Int) (P : Int → Prop) : Prop :=
   ∀ i j : Int, l ≤ i → i ≤ j → j < r → P i → P j
 
 def IsFirstTrue (l r ans : Int) (P : Int → Prop) : Prop :=
-  l <= ans ∧
-  ans <= r ∧
+  l ≤ ans ∧
+  ans ≤ r ∧
   (ans < r → P ans) ∧
-  ∀ i, l <= i ∧ i < ans → ¬ P i
+  ∀ i, l ≤ i ∧ i < ans → ¬ P i
 
 def firstTrue
     (l r : Int)
@@ -66,9 +66,9 @@ theorem firstTrue_correct
     have ift := ih hright (by omega)
     rw [IsFirstTrue] at ift
     obtain ⟨_, h2, h3, h4⟩ := ift
-    refine ⟨by omega, h2, h3, ?_,⟩
+    refine ⟨by omega, h2, h3, ?_⟩
     intro i hli hif
-    by_cases him : i <= m
+    by_cases him : i ≤ m
     · exact fun hi => hnm (hmono i m hli him (by omega) hi)
     · exact h4 i (by omega)
 

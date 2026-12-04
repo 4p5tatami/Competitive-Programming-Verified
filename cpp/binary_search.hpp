@@ -7,8 +7,9 @@
 
 namespace cp {
 
-// Returns the first true position for a monotone predicate with p(r) true.
-// The caller may also use r as a sentinel. The interval width must fit in T.
+// For l <= r and p monotone on [l, r), returns the first true position
+// in [l, r), or r if none exists. The sentinel r is never passed to p.
+// When l < r, the interval width must fit in T.
 template<std::integral T, typename Pred>
 requires (!std::same_as<T, bool>) and std::predicate<Pred&, T>
 T first_true(T l, T r, Pred&& p){

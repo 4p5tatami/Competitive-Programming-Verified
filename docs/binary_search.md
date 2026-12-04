@@ -25,6 +25,16 @@ In other words, the returned value $ans$ satisfies the following properties:
 - If $ans < r$, then $P(ans) = 1$.
 - $P(i) = 0$ for every $l \le i < ans$.
 
+This can be expressed as the following proposition:
+
+$$
+\begin{aligned}
+& l \le \mathrm{ans} \le r \\
+& {}\land (\mathrm{ans} < r \implies P(\mathrm{ans})) \\
+& {}\land \bigl(\forall i \in \mathbb{Z},\; (l \le i < \mathrm{ans}) \implies \neg P(i)\bigr).
+\end{aligned}
+$$
+
 The right endpoint $r$ acts as a sentinel and is never evaluated by
 the predicate. If $P$ is $0$ throughout the interval, the algorithm
 returns $r$. If $P$ is $1$ throughout the interval, the algorithm
@@ -59,10 +69,15 @@ In both cases, the invariant is preserved and the interval length
 $r-l$ strictly decreases. The algorithm terminates when $l=r$,
 giving us the desired partition point.
 
-The correctness of `firstTrue` is proved in Lean 4 by functional
-induction, assuming the predicate is nondecreasing on $[l, r)$.
-Termination is established using the well-founded measure
-$(r-l).\mathrm{toNat}$.
+Correctness is proved for the mathematical algorithm over Lean's
+unbounded `Int` by functional induction on `firstTrue`, assuming the
+predicate is nondecreasing on $[l, r)$. Termination uses the
+well-founded measure $(r-l).\mathrm{toNat}$.
+
+The C++ and Rust implementations follow the same algorithm and check
+that the interval width fits before computing the midpoint. The
+fixed-width arithmetic and overflow checks are outside the scope of
+the proof.
 
 ### Complexity
 

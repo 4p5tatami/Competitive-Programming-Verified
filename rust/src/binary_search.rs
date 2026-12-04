@@ -1,7 +1,7 @@
 use num_traits::PrimInt;
 
-/// Finds the first true position for a monotone predicate with `p(r)` true.
-/// The caller may also use `r` as a sentinel.
+/// For `l <= r` and `p` monotone on `l..r`, returns the first true position
+/// in `l..r`, or `r` if none exists. The sentinel `r` is never passed to `p`.
 ///
 /// # Panics
 ///
