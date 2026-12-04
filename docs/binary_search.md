@@ -1,16 +1,21 @@
 ## Binary Search
 
 Let $P : \mathbb{Z} \to \{0, 1\}$ be a boolean predicate that is
-monotonically increasing, that is,
+nondecreasing on the interval $[l, r)$. If $l < r$, then
 
 $$
-\forall i, j \in \mathbb{Z}, \quad i \le j \implies (P(i) \implies P(j)).
+P(l) \le P(l+1) \le \cdots \le P(r-1).
+$$
+
+This can be expressed as the following proposition:
+
+$$
+\forall i, j \in \mathbb{Z}, \quad l \le i \le j < r \implies (P(i) \implies P(j)).
 $$
 
 Binary search finds the partition point of a half-open interval $[l, r)$
 with respect to the predicate $P$. It is particularly useful when the
-computation of $P(x)$ requires too much time to actually compute it for
-every possible value.
+computation of $P(x)$ for every possible value is computationally infeasible.
 
 Given $l \le r$, binary search finds the smallest integer $ans \in [l, r)$
 such that $P(ans) = 1$, or returns $r$ if no such integer exists.
@@ -46,7 +51,7 @@ $$
 If $P(m) = 1$, the partition point lies in $[l, m]$, and we
 continue searching in $[l, m)$ with $m$ as the new sentinel.
 
-Otherwise, by monotonicity, $P(i) = 0$ for every $i \le m$, and
+Otherwise, by monotonicity, $P(i) = 0$ for every $l \le i \le m$, and
 the partition point lies in $[m+1, r]$. We therefore continue
 searching in $[m+1, r)$.
 
@@ -54,8 +59,8 @@ In both cases, the invariant is preserved and the interval length
 $r-l$ strictly decreases. The algorithm terminates when $l=r$,
 giving us the desired partition point.
 
-The correctness of the implementation is formally verified in Lean 4
-using functional induction on the recursive definition of `firstTrue`.
+The correctness of `firstTrue` is proved in Lean 4 by functional
+induction, assuming the predicate is nondecreasing on $[l, r)$.
 Termination is established using the well-founded measure
 $(r-l).\mathrm{toNat}$.
 

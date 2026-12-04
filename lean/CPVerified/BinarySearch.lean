@@ -1,7 +1,7 @@
 namespace CPVerified
 
-def IsMonotone (P : Int → Prop) : Prop :=
-  ∀ i j : Int, i <= j → P i → P j
+def IsMonotoneOn (l r : Int) (P : Int → Prop) : Prop :=
+  ∀ i j : Int, l ≤ i → i ≤ j → j < r → P i → P j
 
 def IsFirstTrue (l r ans : Int) (P : Int → Prop) : Prop :=
   l <= ans ∧
@@ -27,7 +27,7 @@ theorem firstTrue_correct
     (P : Int → Prop)
     [DecidablePred P]
     (l r : Int)
-    (hmono : IsMonotone P)
+    (hmono : IsMonotoneOn l r P)
     (hlr : l ≤ r) :
     IsFirstTrue l r (firstTrue l r P) P := by
   induction l, r using firstTrue.induct P with
@@ -37,7 +37,10 @@ theorem firstTrue_correct
     simp [firstTrue]
     omega
   | case2 l r hbase m hm ih =>
-    have ift := ih (by omega)
+    have hleft : IsMonotoneOn l m P := by
+      intro i j hli hij hjm hi
+      exact hmono i j hli hij (by omega) hi
+    have ift := ih hleft (by omega)
     rw [IsFirstTrue] at ift
     obtain ⟨h1, _, h3, h4⟩ := ift
     rw [firstTrue]
@@ -57,13 +60,16 @@ theorem firstTrue_correct
     have hm_eq : m = l + (r - l) / 2 := rfl
     rw [← hm_eq]
     simp [hnm]
-    have ift := ih (by omega)
+    have hright : IsMonotoneOn (m + 1) r P := by
+      intro i j hmi hij hjr hi
+      exact hmono i j (by omega) hij hjr hi
+    have ift := ih hright (by omega)
     rw [IsFirstTrue] at ift
     obtain ⟨_, h2, h3, h4⟩ := ift
     refine ⟨by omega, h2, h3, ?_,⟩
-    intro i _ _
+    intro i hli hif
     by_cases him : i <= m
-    · exact fun hi => hnm (hmono i m him hi)
+    · exact fun hi => hnm (hmono i m hli him (by omega) hi)
     · exact h4 i (by omega)
 
 end CPVerified
