@@ -1,0 +1,6 @@
+name = "cp-verified"
+version = "0.1.0"
+defaultTargets = ["CPVerified"]
+
+[[lean_lib]]
+name = "CPVerified"
