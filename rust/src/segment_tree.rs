@@ -24,7 +24,7 @@ where
         );
 
         Self {
-            t: vec![id; 4 * n + 5],
+            t: vec![id; 4 * n + 1],
             n,
             id,
             merge,

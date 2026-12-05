@@ -32,8 +32,8 @@ where
         assert!((1..=MAX_N).contains(&n), "LazySegTree::new expected n in 1..={MAX_N}, got {n}");
 
         Self {
-            t: vec![id; 4 * n + 5],
-            lazy: vec![lazy_id; 4 * n + 5],
+            t: vec![id; 4 * n + 1],
+            lazy: vec![lazy_id; 4 * n + 1],
             n,
             id,
             lazy_id,
