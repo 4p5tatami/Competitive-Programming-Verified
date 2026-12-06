@@ -14,8 +14,8 @@ $$
 $$
 
 Binary search finds the partition point of a half-open interval $[l, r)$
-with respect to the predicate $P$. It is particularly useful when the
-computation of $P(x)$ for every possible value is computationally infeasible.
+with respect to the predicate $P$. It is particularly useful when evaluating 
+$P(x)$ for every possible $x$ is computationally infeasible.
 
 Given $l \le r$, binary search finds the smallest integer $ans \in [l, r)$
 such that $P(ans) = 1$, or returns $r$ if no such integer exists.
@@ -36,9 +36,8 @@ $$
 $$
 
 The right endpoint $r$ acts as a sentinel and is never evaluated by
-the predicate. If $P$ is $0$ throughout the interval, the algorithm
-returns $r$. If $P$ is $1$ throughout the interval, the algorithm
-returns $l$. If the interval is empty ($l = r$), the algorithm returns $r$.
+the predicate. If $P$ is $0$ throughout the interval or the interval 
+is empty ($l = r$), the algorithm returns $r$.
 
 ### Implementations
 

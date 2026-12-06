@@ -67,7 +67,7 @@ theorem firstTrue_correct
     rw [IsFirstTrue] at ift
     obtain ⟨_, h2, h3, h4⟩ := ift
     refine ⟨by omega, h2, h3, ?_⟩
-    intro i hli hif
+    intro i hli _
     by_cases him : i ≤ m
     · exact fun hi => hnm (hmono i m hli him (by omega) hi)
     · exact h4 i (by omega)
