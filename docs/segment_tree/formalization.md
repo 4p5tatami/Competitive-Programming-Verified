@@ -291,16 +291,37 @@ including those whose operation is noncommutative.
 
 ### Compositional Correctness
 
-Construction establishes the validity and balance invariants.
-Point updates preserve these invariants, along with the size
-of the tree. Range query correctness holds whenever these
-invariants and the interval correspondence are satisfied.
-Consequently, starting from a tree constructed from a nonempty
-sequence, any finite sequence of valid point updates preserves
-the preconditions required for correct range queries.
-Every subsequent range query therefore returns the monoid
-product of the corresponding elements of the abstract sequence,
-accounting for all preceding updates.
+The proof proceeds by induction on the list of updates.
+`foldl_update_invariants` applies the point update theorems at each
+step. `query_after_updates` combines this result with the construction
+theorems and `query_correct`.
+
+Fix a monoid on $S$ and a size $n$. Let
+$((p_1,x_1),\ldots,(p_k,x_k))$ be a sequence of assignments with
+$1 \leq p_i \leq n$ and $x_i \in S$ for each $i$. Starting from a
+tree $t$ and a list $a$, define $t^{(0)} = t$ and $a^{(0)} = a$. For
+$i = 1,\ldots,k$, define
+
+```math
+\begin{aligned}
+t^{(i)} &= \mathrm{update}(t^{(i-1)},1,n,p_i,x_i), \\
+a^{(i)} &= \mathrm{set}(a^{(i-1)},p_i-1,x_i).
+\end{aligned}
+```
+
+Here $\mathrm{set}$ uses zero-based indices. The final tree and list
+are $t' = t^{(k)}$ and $a' = a^{(k)}$, respectively.
+
+In the first proposition, take $a = \mathrm{toList}(t)$. In the
+second, start from a nonempty list $a$ of length $n$ and take
+$t = \mathrm{build}(a)$. For any query bounds $l,r \in \mathbb{N}$,
+let $L = \max(1,l)$ and $R = \min(n,r)$. The product is taken in
+increasing index order and equals the identity if $L > R$.
+
+| Theorem | Proposition | Guarantee |
+| --- | --- | --- |
+| `foldl_update_invariants` | $\mathrm{IsValid}(t) \land \mathrm{IsBalanced}(t) \land \mathrm{size}(t) = n$ <br> $\Rightarrow \mathrm{IsValid}(t') \land \mathrm{IsBalanced}(t') \land \mathrm{size}(t') = n \land \mathrm{toList}(t') = a'$ | A sequence of valid point updates preserves validity, balance, and size, and produces the same leaf sequence as updating the list directly. |
+| `query_after_updates` | $\mathrm{query}(t',1,n,l,r) = \prod_{i=L}^{R} a'_{i-1}$ | After building from a nonempty list and applying any sequence of valid point updates, a query returns the product over the corresponding slice of the updated list. |
 
 ## Scope of Verification
 
@@ -314,6 +335,8 @@ The formalization establishes:
 - Preservation of structural and aggregate invariants under updates.
 - Correctness of range queries with respect to an independent
   list-based specification.
+- End-to-end correctness of queries after construction and any finite
+  sequence of valid point updates.
 - Termination of the recursive Lean definitions.
 
 The following are outside the current scope of verification:

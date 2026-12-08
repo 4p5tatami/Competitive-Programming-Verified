@@ -253,8 +253,6 @@ def SegTree.update [Monoid α]
       let rc' := rc.update (tm + 1) tr pos val
       SegTree.node (lc.value * rc'.value) lc rc'
 
-#check SegTree.update.induct
-
 theorem SegTree.update_size
     [Monoid α]
     (t : SegTree α)
@@ -431,5 +429,83 @@ theorem SegTree.query_correct
           rw [show min tr r - max tl l + 1 - (lc.toList.length - (max tl l - tl)) = min tr r - max (tm + 1) l + 1 by omega]
           rw [List.prod_append]
 
+/-! ## Compositional Correctness -/
+
+theorem SegTree.foldl_update_invariants
+    [Monoid α]
+    (t : SegTree α)
+    (n : Nat)
+    (updates : List (Nat × α))
+    (hv : t.IsValid)
+    (hb : t.IsBalanced)
+    (hs : t.size = n)
+    (hu : ∀ u ∈ updates, 1 ≤ u.1 ∧ u.1 ≤ n) :
+    let t' := updates.foldl
+      (fun t (pos, val) => t.update 1 n pos val) t
+    let values := updates.foldl
+      (fun a (pos, val) => a.set (pos - 1) val) t.toList
+    t'.IsValid ∧
+    t'.IsBalanced ∧
+    t'.size = n ∧
+    t'.toList = values := by
+  induction updates generalizing t with
+  | nil =>
+    simp only [List.foldl_nil]
+    exact ⟨hv, hb, hs, trivial⟩
+  | cons u us ih =>
+    rcases u with ⟨pos, val⟩
+    simp only [List.foldl_cons]
+    let t' := t.update 1 n pos val
+    have hv' : t'.IsValid := by
+      apply SegTree.update_valid
+      exact hv
+    have hb' : t'.IsBalanced := by
+      apply SegTree.update_balanced
+      exact hb
+    have hs' : t'.size = n := by
+      rw [← hs]
+      exact SegTree.update_size t 1 n pos val
+    have hu' : ∀ u ∈ us, 1 ≤ u.1 ∧ u.1 ≤ n := by
+      intro u hmem
+      exact hu u (List.mem_cons_of_mem _ hmem)
+    have hrec := ih t' hv' hb' hs' hu'
+    have hpos : 1 ≤ pos ∧ pos ≤ n := by
+      exact hu (pos, val) (by simp)
+    have hl' : t'.toList = t.toList.set (pos - 1) val := by
+      apply SegTree.update_toList t 1 n pos val hb (by omega) hpos.1 hpos.2
+    rw [hl'] at hrec
+    exact hrec
+
+/-- A query after a sequence of one-based point assignments agrees with
+the product over the corresponding slice of the updated list. -/
+theorem SegTree.query_after_updates
+    [Monoid α]
+    (a : List α)
+    (h : a.length > 0)
+    (us : List (Nat × α))
+    (hu : ∀ u ∈ us, 1 ≤ u.1 ∧ u.1 ≤ a.length)
+    (l r : Nat) :
+    let n := a.length
+    let t := us.foldl (fun t (pos, val) => t.update 1 n pos val) (SegTree.build a h)
+    let values := us.foldl (fun a (pos, val) => a.set (pos - 1) val) a
+    let lo := max 1 l
+    let hi := min n r
+    t.query 1 n l r =
+      (if lo > hi then 1 else ((values.drop (lo - 1)).take (hi - lo + 1)).prod) := by
+  intro n t values lo hi
+  have hv := SegTree.build_valid a h
+  have hb := SegTree.build_balanced a h
+  have hsz : (SegTree.build a h).size = n := by
+    rw [size_eq_length, build_toList]
+  have hfold := (SegTree.build a h).foldl_update_invariants n us hv hb hsz hu
+  obtain ⟨hv', hb', hs', hl'⟩ := hfold
+  change t.IsValid at hv'
+  change t.IsBalanced at hb'
+  change t.size = n at hs'
+  rw [SegTree.build_toList] at hl'
+  change t.toList = values at hl'
+  rw [query_correct t 1 n l r hv' hb' (by omega) (by omega)]
+  unfold SegTree.querySpec
+  rw [hl']
 
 end CPVerified
