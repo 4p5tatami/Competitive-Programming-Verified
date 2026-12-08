@@ -79,10 +79,9 @@ Lean computes the midpoint as `(l + r) / 2` on unbounded integers.
 Division by the positive integer $2$ rounds down, including for
 negative sums.
 
-C++ uses `std::midpoint(l, r)`, which rounds toward the first
-argument. Since the algorithm only computes a midpoint when $l < r$,
-rounding toward $l$ rounds down, giving the same result as Lean
-without overflowing.
+C++ computes the midpoint with `std::midpoint(l, r)`, which avoids
+overflow. When $l < r$, rounding toward the first argument means
+rounding down, so the result agrees with Lean's `(l + r) / 2`.
 
 Rust's generic `midpoint` helper computes
 `(l & r) + ((l ^ r) >> 1)`. The shared bits contribute twice to
