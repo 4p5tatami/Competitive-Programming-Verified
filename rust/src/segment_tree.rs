@@ -1,9 +1,80 @@
-/// A one-based segment tree over a monoid.
+/// A recursive segment tree over a monoid with one-based, inclusive bounds.
 pub struct SegTree<T, F> {
-    t: Vec<T>,
-    n: usize,
+    root: Node<T>,
     id: T,
     merge: F,
+}
+
+enum Node<T> {
+    Leaf(T),
+    Branch(T, Box<Node<T>>, Box<Node<T>>),
+}
+
+impl<T: Copy> Node<T> {
+    fn value(&self) -> T {
+        match self {
+            Self::Leaf(val) | Self::Branch(val, _, _) => *val,
+        }
+    }
+
+    fn build(a: &[T], merge: &impl Fn(T, T) -> T) -> Self {
+        if let [val] = a {
+            return Self::Leaf(*val);
+        }
+
+        let mid = a.len().div_ceil(2);
+        let (left, right) = a.split_at(mid);
+        let lc = Box::new(Self::build(left, merge));
+        let rc = Box::new(Self::build(right, merge));
+
+        let val = merge(lc.value(), rc.value());
+        Self::Branch(val, lc, rc)
+    }
+
+    fn update(&mut self, tl: usize, tr: usize, pos: usize, new_val: T, merge: &impl Fn(T, T) -> T) {
+        match self {
+            Self::Leaf(val) => *val = new_val,
+            Self::Branch(val, lc, rc) => {
+                let tm = tl.midpoint(tr);
+                if pos <= tm {
+                    lc.update(tl, tm, pos, new_val, merge);
+                } else {
+                    rc.update(tm + 1, tr, pos, new_val, merge);
+                }
+
+                *val = merge(lc.value(), rc.value());
+            }
+        }
+    }
+
+    fn query(
+        &self,
+        tl: usize,
+        tr: usize,
+        l: usize,
+        r: usize,
+        id: T,
+        merge: &impl Fn(T, T) -> T,
+    ) -> T {
+        if l > tr || r < tl {
+            return id;
+        }
+
+        if l <= tl && tr <= r {
+            return self.value();
+        }
+
+        match self {
+            Self::Leaf(_) => id,
+            Self::Branch(_, lc, rc) => {
+                let tm = tl.midpoint(tr);
+                let lval = lc.query(tl, tm, l, r, id, merge);
+                let rval = rc.query(tm + 1, tr, l, r, id, merge);
+
+                merge(lval, rval)
+            }
+        }
+    }
 }
 
 impl<T, F> SegTree<T, F>
@@ -11,110 +82,54 @@ where
     T: Copy,
     F: Fn(T, T) -> T,
 {
-    /// Creates a tree with `n` positions initialized to `id`.
-    ///
-    /// # Panics
-    ///
-    /// Panics if `n` is outside `1..=100_000_000`.
-    pub fn new(n: usize, id: T, merge: F) -> Self {
-        const MAX_N: usize = 100_000_000;
-        assert!(
-            (1..=MAX_N).contains(&n),
-            "SegTree::new expected n in 1..={MAX_N}, got {n}"
-        );
-
+    /// Creates a single leaf containing the identity.
+    pub fn new(id: T, merge: F) -> Self {
         Self {
-            t: vec![id; 4 * n + 1],
-            n,
+            root: Node::Leaf(id),
             id,
             merge,
         }
     }
 
-    fn build_rec(&mut self, a: &[T], v: usize, tl: usize, tr: usize) {
-        if tl == tr {
-            self.t[v] = a[tl - 1];
-            return;
-        }
-
-        let tm = (tl + tr) / 2;
-
-        self.build_rec(a, v * 2, tl, tm);
-        self.build_rec(a, v * 2 + 1, tm + 1, tr);
-
-        self.t[v] = (self.merge)(self.t[v * 2], self.t[v * 2 + 1]);
-    }
-
-    /// Replaces the tree with the contents of `a`, starting at position 1.
+    /// Builds a tree from a nonempty slice. Pass `1, a.len()` as its root bounds.
     ///
     /// # Panics
     ///
-    /// Panics if `a` does not have exactly `n` elements.
-    pub fn build(&mut self, a: &[T]) {
-        assert_eq!(
-            a.len(),
-            self.n,
-            "SegTree::build requires exactly n elements"
-        );
+    /// Panics if the slice is empty.
+    pub fn build(a: &[T], id: T, merge: F) -> Self {
+        assert!(!a.is_empty(), "SegTree::build requires a nonempty slice");
 
-        self.build_rec(a, 1, 1, self.n);
+        Self {
+            root: Node::build(a, &merge),
+            id,
+            merge,
+        }
     }
 
-    fn update_rec(&mut self, v: usize, tl: usize, tr: usize, pos: usize, val: T) {
-        if tl == tr {
-            self.t[v] = val;
-            return;
-        }
-
-        let tm = (tl + tr) / 2;
-
-        if pos <= tm {
-            self.update_rec(v * 2, tl, tm, pos, val);
-        } else {
-            self.update_rec(v * 2 + 1, tm + 1, tr, pos, val);
-        }
-
-        self.t[v] = (self.merge)(self.t[v * 2], self.t[v * 2 + 1]);
+    /// Returns the cached value at the root.
+    pub fn value(&self) -> T {
+        self.root.value()
     }
 
-    /// Assigns `val` to the one-based position `pos`.
+    /// Assigns `val` to `pos` in `tl..=tr` and returns the updated tree.
+    /// The bounds must describe this tree. This consumes the original tree.
     ///
     /// # Panics
     ///
-    /// Panics if `pos` is outside `1..=n`.
-    pub fn update(&mut self, pos: usize, val: T) {
+    /// Panics if `pos` is outside `tl..=tr`.
+    pub fn update(mut self, tl: usize, tr: usize, pos: usize, val: T) -> Self {
         assert!(
-            (1..=self.n).contains(&pos),
-            "SegTree::update expected a position in 1..={}, got {pos}",
-            self.n
+            (tl..=tr).contains(&pos),
+            "SegTree::update expected pos in {tl}..={tr}, got {pos}"
         );
 
-        self.update_rec(1, 1, self.n, pos, val);
+        self.root.update(tl, tr, pos, val, &self.merge);
+        self
     }
 
-    fn query_rec(&self, v: usize, tl: usize, tr: usize, l: usize, r: usize) -> T {
-        if l > tr || r < tl {
-            return self.id;
-        }
-
-        if l <= tl && tr <= r {
-            return self.t[v];
-        }
-
-        let tm = (tl + tr) / 2;
-
-        let left = self.query_rec(v * 2, tl, tm, l, r);
-        let right = self.query_rec(v * 2 + 1, tm + 1, tr, l, r);
-
-        (self.merge)(left, right)
-    }
-
-    /// Folds the intersection of `l..=r` and `1..=n` in left-to-right order.
-    pub fn query(&self, l: usize, r: usize) -> T {
-        if l > r {
-            return self.id;
-        }
-
-        self.query_rec(1, 1, self.n, l, r)
+    /// Folds the intersection of `l..=r` and `tl..=tr` in left-to-right order.
+    /// The bounds `tl..=tr` must describe this tree.
+    pub fn query(&self, tl: usize, tr: usize, l: usize, r: usize) -> T {
+        self.root.query(tl, tr, l, r, self.id, &self.merge)
     }
 }

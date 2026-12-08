@@ -14,7 +14,7 @@ The following properties must hold:
 
 Given an array of $N$ elements of $S$, it supports the following operations in $O(\log N)$ time:
 
-- **Range update:** Apply a mapping $f\in F$ to every element in a given interval, i.e., $a_i\gets f(a_i,1)$.
+- **Range update:** Apply a mapping $f\in F$ to every element in a given interval, i.e., $a_i := f(a_i,1)$.
 - **Range query:** Compute the aggregate of the elements in a given interval under the monoid operation $\cdot$.
 
 In this document, we assume that the operations `merge`, `apply`, and `compose` work in constant time. If they work in $O(T)$ time, each time complexity in this document is multiplied by $O(T)$.
@@ -125,6 +125,10 @@ Let $L = \max(1,l)$ and $R = \min(n,r)$. It returns the left-to-right fold of $a
 ## Formalization
 
 To be implemented.
+
+## Notes
+
+This doc's layout deliberately differs from that of `segment_tree.md`, as its formalization have not been planned or implemented yet.
 
 ## Reference
 
