@@ -312,11 +312,12 @@ a^{(i)} &= \mathrm{set}(a^{(i-1)},p_i-1,x_i).
 Here $\mathrm{set}$ uses zero-based indices. The final tree and list
 are $t' = t^{(k)}$ and $a' = a^{(k)}$, respectively.
 
-In the first proposition, take $a = \mathrm{toList}(t)$. In the
-second, start from a nonempty list $a$ of length $n$ and take
-$t = \mathrm{build}(a)$. For any query bounds $l,r \in \mathbb{N}$,
-let $L = \max(1,l)$ and $R = \min(n,r)$. The product is taken in
-increasing index order and equals the identity if $L > R$.
+`foldl_update_invariants` starts from an existing tree $t$. The
+starting list $a = \mathrm{toList}(t)$ is the sequence of its leaves.
+
+`query_after_updates` starts from a nonempty list $a$ of length $n$
+and builds the starting tree $t = \mathrm{build}(a)$ before applying
+the updates. 
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
