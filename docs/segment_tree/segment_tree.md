@@ -31,9 +31,9 @@ underlying array.
 The root represents the interval $[1, n]$. For every internal node
 representing $[tl, tr]$, the midpoint is defined as
 
-$$
+```math
 tm = \left\lfloor \frac{tl + tr}{2} \right\rfloor.
-$$
+```
 
 The interval is partitioned into two disjoint subintervals:
 
@@ -69,24 +69,24 @@ of a subtree $t$.
 
 For every leaf representing the singleton interval $[i, i]$,
 
-$$
+```math
 \mathrm{value}(t) = a_i.
-$$
+```
 
 For every internal node with children $lc$ and $rc$,
 
-$$
+```math
 \mathrm{value}(t) =
 \mathrm{value}(lc) \cdot \mathrm{value}(rc).
-$$
+```
 
 Consequently, a valid segment tree node representing $[tl, tr]$
 stores the aggregate
 
-$$
+```math
 \mathrm{value}(t) =
 a_{tl} \cdot a_{tl+1} \cdots a_{tr}.
-$$
+```
 
 The aggregation order is preserved from left to right. Since
 commutativity is not required by the monoid, the order of the
@@ -107,9 +107,9 @@ exactly one greater than that of its right subtree.
 With the height of a leaf defined as $0$, the height of the
 constructed tree is
 
-$$
+```math
 h = \lceil \log_2 n \rceil.
-$$
+```
 
 This logarithmic height enables efficient point updates and
 range queries.
@@ -446,19 +446,19 @@ C++ throws `std::invalid_argument` if $tl < 1$ or $tr < tl$.
 
 Let
 
-$$
+```math
 L = \max(tl,l), \qquad R = \min(tr,r).
-$$
+```
 
 The result is defined as
 
-$$
+```math
 \mathrm{query}(t,tl,tr,l,r) =
 \begin{cases}
 e & \text{if } L > R, \\
 a_L \cdot a_{L+1} \cdots a_R & \text{otherwise}.
 \end{cases}
-$$
+```
 
 The order of aggregation is preserved. The operation does not
 require the monoid to be commutative.

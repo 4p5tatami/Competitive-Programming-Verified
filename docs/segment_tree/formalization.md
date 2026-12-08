@@ -187,25 +187,25 @@ $\mathrm{set}(a,j,x)$ replace the element at zero-based index $j$ in $a$.
 Let $t$ be a valid, balanced segment tree representing
 the interval $[tl,tr]$, where
 
-$$
+```math
 \mathrm{size}(t) = tr - tl + 1.
-$$
+```
 
 For an update position $p \in [tl,tr]$ and a replacement value $x$, the updated tree satisfies
 
-$$
+```math
 \mathrm{size}(t') = \mathrm{size}(t),
-$$
+```
 
-$$
+```math
 \mathrm{IsValid}(t'),
-$$
+```
 
 and
 
-$$
+```math
 \mathrm{IsBalanced}(t').
-$$
+```
 
 Let $a = \mathrm{toList}(t)$ and
 $a' = \mathrm{toList}(t')$, using zero-based indexing
@@ -213,13 +213,13 @@ for the abstract sequences.
 
 Then
 
-$$
+```math
 a'_j =
 \begin{cases}
 x & \text{if } j = p - tl, \\
 a_j & \text{otherwise}.
 \end{cases}
-$$
+```
 
 Thus, the update changes exactly the intended element while
 preserving the remaining sequence, cached aggregate invariant,
@@ -240,13 +240,13 @@ product.
 
 Let
 
-$$
+```math
 L = \max(tl,l), \qquad R = \min(tr,r).
-$$
+```
 
 For $a = \mathrm{toList}(t)$, the specification is
 
-$$
+```math
 \mathrm{querySpec}(t,tl,tr,l,r)
 =
 \begin{cases}
@@ -254,7 +254,7 @@ e & \text{if } L > R, \\
 \displaystyle\prod_{j=L-tl}^{R-tl} a_j
   & \text{otherwise}.
 \end{cases}
-$$
+```
 
 Here, the abstract sequence $a$ uses zero-based indexing,
 and the product is taken in increasing index order.
@@ -270,11 +270,11 @@ query implementation equals this specification, assuming:
 
 Under these assumptions,
 
-$$
+```math
 \mathrm{query}(t,tl,tr,l,r)
 =
 \mathrm{querySpec}(t,tl,tr,l,r).
-$$
+```
 
 The query interval may extend beyond the node interval.
 
