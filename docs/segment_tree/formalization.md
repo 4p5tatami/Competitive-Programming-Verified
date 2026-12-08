@@ -110,22 +110,22 @@ construction propositions use a monoid on $S$.
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
-| `value_eq_aggregate` | $\forall t \in \mathcal{T}(S),\ \operatorname{IsValid}(t) \Rightarrow \operatorname{value}(t) = \operatorname{aggregate}(t)$ | The cached value of a valid tree equals its recursively computed aggregate. |
-| `aggregate_eq_prod` | $\forall t \in \mathcal{T}(S),\ \operatorname{aggregate}(t) = \operatorname{prod}(\operatorname{toList}(t))$ | The recursively computed aggregate equals the monoid product of the tree's leaf sequence. |
-| `value_eq_prod` | $\forall t \in \mathcal{T}(S),\ \operatorname{IsValid}(t) \Rightarrow \operatorname{value}(t) = \operatorname{prod}(\operatorname{toList}(t))$ | The cached value of a valid tree equals the monoid product of its leaf sequence. |
+| `value_eq_aggregate` | $\forall t \in \mathcal{T}(S),\ \mathrm{IsValid}(t) \Rightarrow \mathrm{value}(t) = \mathrm{aggregate}(t)$ | The cached value of a valid tree equals its recursively computed aggregate. |
+| `aggregate_eq_prod` | $\forall t \in \mathcal{T}(S),\ \mathrm{aggregate}(t) = \mathrm{prod}(\mathrm{toList}(t))$ | The recursively computed aggregate equals the monoid product of the tree's leaf sequence. |
+| `value_eq_prod` | $\forall t \in \mathcal{T}(S),\ \mathrm{IsValid}(t) \Rightarrow \mathrm{value}(t) = \mathrm{prod}(\mathrm{toList}(t))$ | The cached value of a valid tree equals the monoid product of its leaf sequence. |
 
 ### Structural Correctness
 
 The following theorems establish fundamental properties
 of the recursive representation. In the two subtree size propositions,
-$t$ abbreviates $\operatorname{node}(v,lc,rc)$.
+$t$ abbreviates $\mathrm{node}(v,lc,rc)$.
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
-| `size_pos` | $\forall t \in \mathcal{T}(S),\ 0 < \operatorname{size}(t)$ | Every segment tree contains at least one leaf. |
-| `size_eq_length` | $\forall t \in \mathcal{T}(S),\ \operatorname{size}(t) = \lvert\operatorname{toList}(t)\rvert$ | The size of a tree equals the length of its abstract sequence. |
-| `left_size` | $\forall v \in S,\ \forall lc,rc \in \mathcal{T}(S),\ \operatorname{IsBalanced}(t) \Rightarrow \operatorname{size}(lc) = \left\lceil \frac{\operatorname{size}(t)}{2} \right\rceil$ | The left subtree of a balanced internal node contains the ceiling of half its leaves. |
-| `right_size` | $\forall v \in S,\ \forall lc,rc \in \mathcal{T}(S),\ \operatorname{IsBalanced}(t) \Rightarrow \operatorname{size}(rc) = \left\lfloor \frac{\operatorname{size}(t)}{2} \right\rfloor$ | The right subtree of a balanced internal node contains the floor of half its leaves. |
+| `size_pos` | $\forall t \in \mathcal{T}(S),\ 0 < \mathrm{size}(t)$ | Every segment tree contains at least one leaf. |
+| `size_eq_length` | $\forall t \in \mathcal{T}(S),\ \mathrm{size}(t) = \lvert\mathrm{toList}(t)\rvert$ | The size of a tree equals the length of its abstract sequence. |
+| `left_size` | $\forall v \in S,\ \forall lc,rc \in \mathcal{T}(S),\ \mathrm{IsBalanced}(t) \Rightarrow \mathrm{size}(lc) = \left\lceil \frac{\mathrm{size}(t)}{2} \right\rceil$ | The left subtree of a balanced internal node contains the ceiling of half its leaves. |
+| `right_size` | $\forall v \in S,\ \forall lc,rc \in \mathcal{T}(S),\ \mathrm{IsBalanced}(t) \Rightarrow \mathrm{size}(rc) = \left\lfloor \frac{\mathrm{size}(t)}{2} \right\rfloor$ | The right subtree of a balanced internal node contains the floor of half its leaves. |
 
 ### Construction Correctness
 
@@ -139,9 +139,9 @@ of the input list.
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
-| `build_toList` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \operatorname{toList}(\operatorname{build}(a)) = a$ | Construction preserves every input element in its original order. |
-| `build_valid` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \operatorname{IsValid}(\operatorname{build}(a))$ | The constructed tree satisfies the cached aggregate invariant. |
-| `build_balanced` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \operatorname{IsBalanced}(\operatorname{build}(a))$ | The constructed tree satisfies the size balance invariant. |
+| `build_toList` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \mathrm{toList}(\mathrm{build}(a)) = a$ | Construction preserves every input element in its original order. |
+| `build_valid` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \mathrm{IsValid}(\mathrm{build}(a))$ | The constructed tree satisfies the cached aggregate invariant. |
+| `build_balanced` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \mathrm{IsBalanced}(\mathrm{build}(a))$ | The constructed tree satisfies the size balance invariant. |
 
 Together with aggregate correctness, these properties establish
 that the root of the constructed tree stores the monoid product
@@ -153,9 +153,9 @@ The formalization establishes the exact height of a balanced segment tree.
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
-| `height_eq_clog` | $\forall t \in \mathcal{T}(S),\ \operatorname{IsBalanced}(t) \Rightarrow \operatorname{height}(t) = \left\lceil \log_2 \operatorname{size}(t) \right\rceil$ | The height of a balanced tree equals the ceiling of the base-two logarithm of its size. |
-| `isHeightBalanced_of_isBalanced` | $\forall t \in \mathcal{T}(S),\ \operatorname{IsBalanced}(t) \Rightarrow \operatorname{IsHeightBalanced}(t)$ | Size balance implies height balance. |
-| `build_heightBalanced` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \operatorname{IsHeightBalanced}(\operatorname{build}(a))$ | Construction produces a height-balanced tree. |
+| `height_eq_clog` | $\forall t \in \mathcal{T}(S),\ \mathrm{IsBalanced}(t) \Rightarrow \mathrm{height}(t) = \left\lceil \log_2 \mathrm{size}(t) \right\rceil$ | The height of a balanced tree equals the ceiling of the base-two logarithm of its size. |
+| `isHeightBalanced_of_isBalanced` | $\forall t \in \mathcal{T}(S),\ \mathrm{IsBalanced}(t) \Rightarrow \mathrm{IsHeightBalanced}(t)$ | Size balance implies height balance. |
+| `build_heightBalanced` | $\forall a \in S^*,\ \lvert a\rvert > 0 \Rightarrow \mathrm{IsHeightBalanced}(\mathrm{build}(a))$ | Construction produces a height-balanced tree. |
 
 These results establish the structural foundation for the
 logarithmic complexity of point updates and range queries.
@@ -174,41 +174,41 @@ abstract sequence.
 
 Fix a monoid on $S$. The propositions quantify over all $t \in \mathcal{T}(S)$,
 $tl,tr,p \in \mathbb{N}$, and $x \in S$. Write
-$t' = \operatorname{update}(t,tl,tr,p,x)$ and let
-$\operatorname{set}(a,j,x)$ replace the element at zero-based index $j$ in $a$.
+$t' = \mathrm{update}(t,tl,tr,p,x)$ and let
+$\mathrm{set}(a,j,x)$ replace the element at zero-based index $j$ in $a$.
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
-| `update_size` | $\operatorname{size}(t') = \operatorname{size}(t)$ | Updating a tree preserves its number of leaves. |
-| `update_valid` | $\operatorname{IsValid}(t) \Rightarrow \operatorname{IsValid}(t')$ | Updating a valid tree produces a valid tree. |
-| `update_balanced` | $\operatorname{IsBalanced}(t) \Rightarrow \operatorname{IsBalanced}(t')$ | Updating a balanced tree produces a balanced tree. |
-| `update_toList` | $\operatorname{IsBalanced}(t) \land \operatorname{size}(t) = tr-tl+1 \land tl \leq p \leq tr \Rightarrow \operatorname{toList}(t') = \operatorname{set}(\operatorname{toList}(t),p-tl,x)$ | Updating a tree corresponds to replacing the specified element of its abstract sequence. |
+| `update_size` | $\mathrm{size}(t') = \mathrm{size}(t)$ | Updating a tree preserves its number of leaves. |
+| `update_valid` | $\mathrm{IsValid}(t) \Rightarrow \mathrm{IsValid}(t')$ | Updating a valid tree produces a valid tree. |
+| `update_balanced` | $\mathrm{IsBalanced}(t) \Rightarrow \mathrm{IsBalanced}(t')$ | Updating a balanced tree produces a balanced tree. |
+| `update_toList` | $\mathrm{IsBalanced}(t) \land \mathrm{size}(t) = tr-tl+1 \land tl \leq p \leq tr \Rightarrow \mathrm{toList}(t') = \mathrm{set}(\mathrm{toList}(t),p-tl,x)$ | Updating a tree corresponds to replacing the specified element of its abstract sequence. |
 
 Let $t$ be a valid, balanced segment tree representing
 the interval $[tl,tr]$, where
 
 $$
-\operatorname{size}(t) = tr - tl + 1.
+\mathrm{size}(t) = tr - tl + 1.
 $$
 
 For an update position $p \in [tl,tr]$ and a replacement value $x$, the updated tree satisfies
 
 $$
-\operatorname{size}(t') = \operatorname{size}(t),
+\mathrm{size}(t') = \mathrm{size}(t),
 $$
 
 $$
-\operatorname{IsValid}(t'),
+\mathrm{IsValid}(t'),
 $$
 
 and
 
 $$
-\operatorname{IsBalanced}(t').
+\mathrm{IsBalanced}(t').
 $$
 
-Let $a = \operatorname{toList}(t)$ and
-$a' = \operatorname{toList}(t')$, using zero-based indexing
+Let $a = \mathrm{toList}(t)$ and
+$a' = \mathrm{toList}(t')$, using zero-based indexing
 for the abstract sequences.
 
 Then
@@ -244,10 +244,10 @@ $$
 L = \max(tl,l), \qquad R = \min(tr,r).
 $$
 
-For $a = \operatorname{toList}(t)$, the specification is
+For $a = \mathrm{toList}(t)$, the specification is
 
 $$
-\operatorname{querySpec}(t,tl,tr,l,r)
+\mathrm{querySpec}(t,tl,tr,l,r)
 =
 \begin{cases}
 e & \text{if } L > R, \\
@@ -266,14 +266,14 @@ query implementation equals this specification, assuming:
 - The tree is balanced.
 - The node interval is well-formed: $tl \leq tr$.
 - The node interval corresponds to the size of the tree:
-  $\operatorname{size}(t) = tr - tl + 1$.
+  $\mathrm{size}(t) = tr - tl + 1$.
 
 Under these assumptions,
 
 $$
-\operatorname{query}(t,tl,tr,l,r)
+\mathrm{query}(t,tl,tr,l,r)
 =
-\operatorname{querySpec}(t,tl,tr,l,r).
+\mathrm{querySpec}(t,tl,tr,l,r).
 $$
 
 The query interval may extend beyond the node interval.

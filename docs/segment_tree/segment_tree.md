@@ -64,27 +64,27 @@ recursively through midpoint partitioning.
 
 ### Cached Aggregate Invariant
 
-Let $\operatorname{value}(t)$ denote the value stored at the root
+Let $\mathrm{value}(t)$ denote the value stored at the root
 of a subtree $t$.
 
 For every leaf representing the singleton interval $[i, i]$,
 
 $$
-\operatorname{value}(t) = a_i.
+\mathrm{value}(t) = a_i.
 $$
 
 For every internal node with children $lc$ and $rc$,
 
 $$
-\operatorname{value}(t) =
-\operatorname{value}(lc) \cdot \operatorname{value}(rc).
+\mathrm{value}(t) =
+\mathrm{value}(lc) \cdot \mathrm{value}(rc).
 $$
 
 Consequently, a valid segment tree node representing $[tl, tr]$
 stores the aggregate
 
 $$
-\operatorname{value}(t) =
+\mathrm{value}(t) =
 a_{tl} \cdot a_{tl+1} \cdots a_{tr}.
 $$
 
@@ -453,7 +453,7 @@ $$
 The result is defined as
 
 $$
-\operatorname{query}(t,tl,tr,l,r) =
+\mathrm{query}(t,tl,tr,l,r) =
 \begin{cases}
 e & \text{if } L > R, \\
 a_L \cdot a_{L+1} \cdots a_R & \text{otherwise}.
