@@ -53,9 +53,9 @@ the sentinel of the current half-open search interval.
 
 When $l < r$, we choose the midpoint
 
-$$
-m = l + \left\lfloor \frac{r-l}{2} \right\rfloor.
-$$
+```math
+m = \left\lfloor \frac{l+r}{2} \right\rfloor.
+```
 
 If $P(m) = 1$, the partition point lies in $[l, m]$, and we
 continue searching in $[l, m)$ with $m$ as the new sentinel.
@@ -73,10 +73,28 @@ unbounded `Int` by functional induction on `firstTrue`, assuming the
 predicate is nondecreasing on $[l, r)$. Termination uses the
 well-founded measure $(r-l).\mathrm{toNat}$.
 
-The C++ and Rust implementations follow the same algorithm and check
-that the interval width fits before computing the midpoint. The
-fixed-width arithmetic and overflow checks are outside the scope of
-the proof.
+### Implementation-Specific Constraints
+
+Lean computes the midpoint as `(l + r) / 2` on unbounded integers.
+Division by the positive integer $2$ rounds down, including for
+negative sums.
+
+C++ uses `std::midpoint(l, r)`, which rounds toward the first
+argument. Since the algorithm only computes a midpoint when $l < r$,
+rounding toward $l$ rounds down, giving the same result as Lean
+without overflowing.
+
+Rust's generic `midpoint` helper computes
+`(l & r) + ((l ^ r) >> 1)`. The shared bits contribute twice to
+the sum. Shifting the differing bits right divides their contribution
+by two and rounds down, including when a signed result is negative.
+This gives the same midpoint as Lean without forming the full sum
+or the interval width. For example, the midpoint of $-4$ and $-1$
+is $-3$.
+
+In both implementations $l \le m < r$, so the successor $m+1$ fits
+in the endpoint type. The formal proof covers the algorithm over
+Lean’s unbounded integers.
 
 ### Complexity
 

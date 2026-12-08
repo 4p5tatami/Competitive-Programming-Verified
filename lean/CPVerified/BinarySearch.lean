@@ -16,7 +16,7 @@ def firstTrue
   if l >= r then
     l
   else
-    let m := l + (r - l) / 2
+    let m := (l + r) / 2
     if P m then
       firstTrue l m P
     else
@@ -45,7 +45,7 @@ theorem firstTrue_correct
     obtain ⟨h1, _, h3, h4⟩ := ift
     rw [firstTrue]
     simp [hbase]
-    have hm_eq : m = l + (r - l) / 2 := rfl
+    have hm_eq : m = (l + r) / 2 := rfl
     rw [← hm_eq]
     simp [hm]
     refine ⟨h1, by omega, ?_, fun i hli hib => h4 i ⟨hli, hib⟩⟩
@@ -57,7 +57,7 @@ theorem firstTrue_correct
   | case3 l r hbase m hnm ih =>
     rw [firstTrue]
     simp [hbase]
-    have hm_eq : m = l + (r - l) / 2 := rfl
+    have hm_eq : m = (l + r) / 2 := rfl
     rw [← hm_eq]
     simp [hnm]
     have hright : IsMonotoneOn (m + 1) r P := by
