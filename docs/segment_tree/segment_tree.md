@@ -186,9 +186,8 @@ pub struct SegTree<T, F> {
 }
 ```
 
-Updates consume the original tree and return the updated tree,
-mutating and reusing the existing nodes without allocating
-new ones.
+Updates mutate the tree in place through a mutable reference, reusing
+the existing nodes without allocating new ones.
 
 ### Implementation Comparison
 
@@ -200,7 +199,7 @@ new ones.
 | Internal node representation | `node` constructor | Non-null children | `Branch` variant |
 | Monoid specification | `Monoid` typeclass | Explicit operation and identity | Explicit operation and identity |
 | Monoid storage | Typeclass instance | Per node | Per tree |
-| Update semantics | Functional | In-place mutation | Consuming mutation |
+| Build and update semantics | Functional | In-place mutation | In-place mutation |
 | Ownership | Managed by Lean | Exclusive | Exclusive |
 | Persistence | Yes | No | No |
 
@@ -214,9 +213,8 @@ tree is not required by the segment tree specification.
 
 The correctness proofs apply directly to the Lean model.
 The correspondence between this model and the C++ and Rust
-implementations is established at the algorithmic level,
-rather than through machine-checked verification of their
-respective language semantics.
+implementations is justified by their shared recursive structure
+and algorithms.
 
 ## API Reference
 
@@ -274,7 +272,7 @@ use std::cmp::min;
 use cp_verified::SegTree;
 
 let id = i32::MAX;
-let seg = SegTree::new(id, min);
+let mut seg = SegTree::new(id, min);
 ```
 
 #### Complexity
@@ -287,8 +285,8 @@ let seg = SegTree::new(id, min);
 | Language | Signature |
 | --- | --- |
 | Lean | `SegTree.build a h` |
-| C++ | `static std::unique_ptr<segtree> build(std::span<const T> a, T id, F merge)` |
-| Rust | `SegTree::build(a: &[T], id: T, merge: F) -> Self` |
+| C++ | `void build(std::span<const T> a)` |
+| Rust | `build(&mut self, a: &[T])` |
 
 Constructs a segment tree from a sequence of $n$ elements, where
 $a_i$ corresponds to the element at index $i-1$ in the input sequence.
@@ -307,10 +305,13 @@ Each internal node caches the merge of its children's values.
 - C++ throws `std::invalid_argument` for an empty span.
 - Rust panics for an empty slice.
 
-#### Return Value
+#### Build Semantics
 
-A segment tree representing the input sequence in its original order,
-with all internal aggregates computed.
+Lean returns a tree. C++ and Rust replace the contents of the existing
+tree using the operation and identity supplied at construction. The
+resulting tree stores the input in its original order with all
+aggregates computed. After a rebuild, use the new length $n$ for the
+root bounds $[1,n]$.
 
 #### Example
 
@@ -319,7 +320,7 @@ with all internal aggregates computed.
 ```cpp
 std::vector<int> a = {5, 3, 8, 1, 4};
 
-auto seg = cp::segtree<int, decltype(merge)>::build(a, id, merge);
+seg.build(a);
 ```
 
 **Rust**
@@ -327,23 +328,23 @@ auto seg = cp::segtree<int, decltype(merge)>::build(a, id, merge);
 ```rust
 let a = [5, 3, 8, 1, 4];
 
-let seg = SegTree::build(&a, id, min);
+seg.build(&a);
 ```
 
 #### Complexity
 
-- Time in C++ and Rust: $O(n)$. Splitting a span or slice takes constant time.
+- Time in C++ and Rust: $O(n)$ to build the new tree. Splitting a span or slice takes constant time. Replacing a tree of size $m$ also takes $O(m)$ time to destroy its old nodes.
 - Time in Lean: $O(n \log n)$. Computing list lengths and splitting lists takes linear time in the total number of elements at each level.
 - Space for the resulting tree: $O(n)$.
-- Auxiliary recursion stack for the tree traversal: $O(\log n)$. Lean also uses $O(n)$ auxiliary space for intermediate lists.
+- Auxiliary recursion stack for the tree traversal: $O(\log n)$. Lean also uses $O(n)$ auxiliary space for intermediate lists. Destroying the previous C++ or Rust tree uses $O(\log m)$ stack space.
 
 ### update
 
 | Language | Signature |
 | --- | --- |
 | Lean | `SegTree.update t tl tr pos val` |
-| C++ | `void update(int tl, int tr, int pos, T val)` |
-| Rust | `update(self, tl: usize, tr: usize, pos: usize, val: T) -> Self` |
+| C++ | `void update(int tl, int tr, int pos, T new_val)` |
+| Rust | `update(&mut self, tl: usize, tr: usize, pos: usize, val: T)` |
 
 Assigns `val` to $a_{pos}$.
 
@@ -375,9 +376,7 @@ preconditions.
 #### Update Semantics
 
 - **Lean:** Returns a new tree without modifying the original tree.
-- **C++:** Mutates the existing tree in place.
-- **Rust:** Consumes the original tree and returns the updated tree,
-  reusing the existing nodes.
+- **C++ and Rust:** Mutate the existing tree in place.
 
 The C++ and Rust implementations do not allocate new tree nodes
 during an update.
@@ -396,13 +395,13 @@ let t' := t.update 1 5 3 2
 **C++**
 
 ```cpp
-seg->update(1, 5, 3, 2);
+seg.update(1, 5, 3, 2);
 ```
 
 **Rust**
 
 ```rust
-let seg = seg.update(1, 5, 3, 2);
+seg.update(1, 5, 3, 2);
 ```
 
 #### Complexity
@@ -477,7 +476,7 @@ t.query 1 5 2 4
 **C++**
 
 ```cpp
-auto result = seg->query(1, 5, 2, 4);
+auto result = seg.query(1, 5, 2, 4);
 ```
 
 **Rust**
@@ -524,6 +523,9 @@ this correspondence.
 | build | C++ and Rust: $O(n)$<br>Lean: $O(n \log n)$ | C++ and Rust: $O(\log n)$<br>Lean: $O(n)$ |
 | update | $O(\log n)$ | $O(\log n)$ |
 | query | $O(\log n)$ | $O(\log n)$ |
+
+The build row gives the cost of constructing the new tree. Rebuilding
+in C++ or Rust also incurs the cost of destroying the previous tree.
 
 The space required to store a constructed segment tree is $O(n)$.
 

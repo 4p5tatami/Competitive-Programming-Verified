@@ -25,37 +25,47 @@ struct segtree {
     segtree(T id, F merge, T val, std::unique_ptr<segtree> lc = nullptr, std::unique_ptr<segtree> rc = nullptr)
         : id(id), merge(merge), val(val), lc(std::move(lc)), rc(std::move(rc)) {}
 
-    // Builds from a nonempty span. The left subtree gets the extra element when the length is odd.
-    static std::unique_ptr<segtree> build(std::span<const T> a, T id, F merge){
+    // Rebuilds this tree from a nonempty span using its existing monoid.
+    void build(std::span<const T> a){
         if(a.empty()) throw std::invalid_argument("cp::segtree::build requires a nonempty span");
-        if(a.size() == 1) return std::make_unique<segtree>(id, merge, a[0]);
+
+        if(a.size() == 1){
+            val = a[0];
+            lc.reset();
+            rc.reset();
+            return;
+        }
 
         auto mid = (a.size() + 1) / 2;
         auto left = a.subspan(0, mid);
         auto right = a.subspan(mid);
 
-        auto lc = build(left, id, merge);
-        auto rc = build(right, id, merge);
-        auto val = merge(lc->val, rc->val);
+        auto new_lc = std::make_unique<segtree>(id, merge);
+        auto new_rc = std::make_unique<segtree>(id, merge);
 
-        return std::make_unique<segtree>(id, merge, val, std::move(lc), std::move(rc));
+        new_lc->build(left);
+        new_rc->build(right);
+
+        val = merge(new_lc->val, new_rc->val);
+        lc = std::move(new_lc);
+        rc = std::move(new_rc);
     }
 
-    // Assigns val to pos in place. [tl, tr] must describe this subtree.
-    void update(int tl, int tr, int pos, T val){
+    // Assigns new_val to pos in place. [tl, tr] must describe this subtree.
+    void update(int tl, int tr, int pos, T new_val){
         if(tl < 1 or tr < tl) throw std::invalid_argument("cp::segtree::update requires 1 <= tl <= tr");
         if(pos < tl or pos > tr) throw std::out_of_range("cp::segtree::update requires pos in [tl, tr]");
 
         if(!lc and !rc){
-            this->val = val;
+            val = new_val;
             return;
         }
 
         auto tm = std::midpoint(tl, tr);
-        if(pos <= tm) lc->update(tl, tm, pos, val);
-        else rc->update(tm + 1, tr, pos, val);
+        if(pos <= tm) lc->update(tl, tm, pos, new_val);
+        else rc->update(tm + 1, tr, pos, new_val);
 
-        this->val = merge(lc->val, rc->val);
+        val = merge(lc->val, rc->val);
     }
 
     // Folds the intersection of [l, r] and [tl, tr] in left-to-right order.

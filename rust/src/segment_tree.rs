@@ -91,19 +91,16 @@ where
         }
     }
 
-    /// Builds a tree from a nonempty slice. Pass `1, a.len()` as its root bounds.
+    /// Rebuilds this tree from a nonempty slice using its existing monoid.
+    /// Pass `1, a.len()` as the new root bounds.
     ///
     /// # Panics
     ///
     /// Panics if the slice is empty.
-    pub fn build(a: &[T], id: T, merge: F) -> Self {
+    pub fn build(&mut self, a: &[T]) {
         assert!(!a.is_empty(), "SegTree::build requires a nonempty slice");
 
-        Self {
-            root: Node::build(a, &merge),
-            id,
-            merge,
-        }
+        self.root = Node::build(a, &self.merge);
     }
 
     /// Returns the cached value at the root.
@@ -111,20 +108,18 @@ where
         self.root.value()
     }
 
-    /// Assigns `val` to `pos` in `tl..=tr` and returns the updated tree.
-    /// The bounds must describe this tree. This consumes the original tree.
+    /// Assigns `val` to `pos` in place. The bounds must describe this tree.
     ///
     /// # Panics
     ///
     /// Panics if `pos` is outside `tl..=tr`.
-    pub fn update(mut self, tl: usize, tr: usize, pos: usize, val: T) -> Self {
+    pub fn update(&mut self, tl: usize, tr: usize, pos: usize, val: T) {
         assert!(
             (tl..=tr).contains(&pos),
             "SegTree::update expected pos in {tl}..={tr}, got {pos}"
         );
 
         self.root.update(tl, tr, pos, val, &self.merge);
-        self
     }
 
     /// Folds the intersection of `l..=r` and `tl..=tr` in left-to-right order.
