@@ -6,43 +6,43 @@ namespace CPVerified
 
 inductive SegTree (α : Type) where
   | leaf : α → SegTree α
-  | node : α → SegTree α → SegTree α → SegTree α
+  | branch : α → SegTree α → SegTree α → SegTree α
 
 def SegTree.value : SegTree α → α
   | .leaf v => v
-  | .node v _ _ => v
+  | .branch v _ _ => v
 
 def SegTree.aggregate [Monoid α] : SegTree α → α
   | .leaf v => v
-  | .node _ lc rc => lc.aggregate * rc.aggregate
+  | .branch _ lc rc => lc.aggregate * rc.aggregate
 
 def SegTree.toList : SegTree α → List α
   | .leaf v => [v]
-  | .node _ lc rc => lc.toList ++ rc.toList
+  | .branch _ lc rc => lc.toList ++ rc.toList
 
 def SegTree.size : SegTree α → Nat
   | .leaf _ => 1
-  | .node _ lc rc => lc.size + rc.size
+  | .branch _ lc rc => lc.size + rc.size
 
 def SegTree.height : SegTree α → Nat
   | .leaf _ => 0
-  | .node _ lc rc => max lc.height rc.height + 1
+  | .branch _ lc rc => max lc.height rc.height + 1
 
 /-! ## Invariants -/
 
 def SegTree.IsValid [Monoid α] : SegTree α → Prop
   | .leaf _ => True
-  | .node v lc rc =>
+  | .branch v lc rc =>
     v = lc.value * rc.value ∧ SegTree.IsValid lc ∧ SegTree.IsValid rc
 
 def SegTree.IsBalanced : SegTree α → Prop
   | .leaf _ => True
-  | .node _ lc rc =>
+  | .branch _ lc rc =>
     lc.IsBalanced ∧ rc.IsBalanced ∧ (lc.size = rc.size ∨ lc.size = rc.size + 1)
 
 def SegTree.IsHeightBalanced : SegTree α → Prop
   | .leaf _ => True
-  | .node _ lc rc =>
+  | .branch _ lc rc =>
     lc.IsHeightBalanced ∧ rc.IsHeightBalanced ∧ Nat.dist lc.height rc.height ≤ 1
 
 /-! ## Algebraic Properties -/
@@ -54,7 +54,7 @@ theorem SegTree.value_eq_aggregate
     t.value = t.aggregate := by
   induction t with
   | leaf v => rfl
-  | node v lc rc ihl ihr =>
+  | branch v lc rc ihl ihr =>
     simp [value, aggregate]
     simp [IsValid] at h
     have hlva := ihl h.2.1
@@ -69,7 +69,7 @@ theorem SegTree.aggregate_eq_prod
   induction t with
     simp [aggregate]
   | leaf v => simp [toList, List.prod]
-  | node v lc rc ihl ihr => rw [ihl, ihr, <-List.prod_append, toList]
+  | branch v lc rc ihl ihr => rw [ihl, ihr, <-List.prod_append, toList]
 
 theorem SegTree.value_eq_prod
     [Monoid α]
@@ -85,20 +85,20 @@ theorem SegTree.size_pos (t : SegTree α) :
   induction t with
     rw [size]
   | leaf _ => omega
-  | node _ _ _ _ _ => omega
+  | branch _ _ _ _ _ => omega
 
 theorem SegTree.size_eq_length
     (t : SegTree α) :
     t.size = t.toList.length := by
   induction t with
   | leaf v => rfl
-  | node v lc rc ihl ihr => rw [size, toList, List.length_append, ihl, ihr]
+  | branch v lc rc ihl ihr => rw [size, toList, List.length_append, ihl, ihr]
 
 theorem SegTree.left_size
     (v : α)
     (lc rc : SegTree α)
-    (h : (SegTree.node v lc rc).IsBalanced) :
-    lc.size = ((SegTree.node v lc rc).size + 1) / 2 := by
+    (h : (SegTree.branch v lc rc).IsBalanced) :
+    lc.size = ((SegTree.branch v lc rc).size + 1) / 2 := by
   rw [IsBalanced] at h
   rw [size]
   omega
@@ -106,8 +106,8 @@ theorem SegTree.left_size
 theorem SegTree.right_size
     (v : α)
     (lc rc : SegTree α)
-    (h : (SegTree.node v lc rc).IsBalanced) :
-    rc.size = (SegTree.node v lc rc).size / 2 := by
+    (h : (SegTree.branch v lc rc).IsBalanced) :
+    rc.size = (SegTree.branch v lc rc).size / 2 := by
   rw [IsBalanced] at h
   rw [size]
   omega
@@ -120,7 +120,7 @@ theorem SegTree.height_eq_clog
   | leaf _ =>
     rw [height, size]
     rfl
-  | node v lc rc ihl ihr =>
+  | branch v lc rc ihl ihr =>
     rw [IsBalanced] at h
     have ⟨hlb, hrb, hlr⟩ := h
     have hlh := ihl hlb
@@ -132,7 +132,7 @@ theorem SegTree.height_eq_clog
       exact Nat.clog_monotone 2 hsz
     rw [max_eq_left hh, hlh]
     rw [SegTree.left_size v lc rc h]
-    have hn : (node v lc rc).size ≥ 2 := Nat.add_le_add lc.size_pos rc.size_pos
+    have hn : (branch v lc rc).size ≥ 2 := Nat.add_le_add lc.size_pos rc.size_pos
     have hlog := Nat.clog_of_two_le (b := 2) (by omega) hn
     simp [hlog]
 
@@ -142,7 +142,7 @@ theorem SegTree.isHeightBalanced_of_isBalanced
     t.IsHeightBalanced := by
   induction t with
   | leaf _ => simp [IsHeightBalanced]
-  | node v lc rc ihl ihr =>
+  | branch v lc rc ihl ihr =>
     rw [IsHeightBalanced]
     rw [IsBalanced] at h
     obtain ⟨hlb, hrb, hsz⟩ := h
@@ -182,7 +182,7 @@ def SegTree.build [Monoid α]
     let lc := SegTree.build left hleft
     let rc := SegTree.build right hright
     let v := lc.value * rc.value
-    SegTree.node v lc rc
+    SegTree.branch v lc rc
   termination_by a.length
 
 theorem SegTree.build_toList
@@ -209,7 +209,7 @@ theorem SegTree.build_valid
     (rw [build] ; split <;> try omega)
   | case1 a h hlen => simp [IsValid]
   | case2 a h n hlen mid left right hleft hright ihl ihr =>
-    change (node ((build left hleft).value * (build right hright).value) (build left hleft) (build right hright)).IsValid
+    change (branch ((build left hleft).value * (build right hright).value) (build left hleft) (build right hright)).IsValid
     rw [IsValid]
     exact ⟨rfl, ihl, ihr⟩
 
@@ -222,7 +222,7 @@ theorem SegTree.build_balanced
     (rw [build] ; split <;> try omega)
   | case1 a h hlen => simp [IsBalanced]
   | case2 a h n hlen mid left right hleft hright ihl ihr =>
-    change (node ((build left hleft).value * (build right hright).value) (build left hleft) (build right hright)).IsBalanced
+    change (branch ((build left hleft).value * (build right hright).value) (build left hleft) (build right hright)).IsBalanced
     rw [IsBalanced]
     refine ⟨ihl, ihr, ?_⟩
     rw [size_eq_length, size_eq_length, build_toList, build_toList]
@@ -244,14 +244,14 @@ def SegTree.update [Monoid α]
     (val : α) : SegTree α :=
   match t with
   | .leaf _ => SegTree.leaf val
-  | .node _ lc rc =>
+  | .branch _ lc rc =>
     let tm := (tl + tr) / 2
     if pos ≤ tm then
       let lc' := lc.update tl tm pos val
-      SegTree.node (lc'.value * rc.value) lc' rc
+      SegTree.branch (lc'.value * rc.value) lc' rc
     else
       let rc' := rc.update (tm + 1) tr pos val
-      SegTree.node (lc.value * rc'.value) lc rc'
+      SegTree.branch (lc.value * rc'.value) lc rc'
 
 theorem SegTree.update_size
     [Monoid α]
@@ -353,7 +353,7 @@ def SegTree.query [Monoid α]
   else
     match t with
   | .leaf _ => 1
-  | .node _ lc rc =>
+  | .branch _ lc rc =>
     let tm := (tl + tr) / 2
     let lval := lc.query tl tm l r
     let rval := rc.query (tm + 1) tr l r

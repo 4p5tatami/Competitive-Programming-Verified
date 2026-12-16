@@ -127,7 +127,7 @@ The formal model is defined as an inductive type:
 ```lean
 inductive SegTree (α : Type) where
   | leaf : α → SegTree α
-  | node : α → SegTree α → SegTree α → SegTree α
+  | branch : α → SegTree α → SegTree α → SegTree α
 ```
 
 A leaf stores a single element, while an internal node stores
@@ -141,26 +141,31 @@ returns a new tree without modifying the original tree.
 
 ### C++
 
-The C++ implementation represents each node as a struct containing
-a cached aggregate and two exclusively owned child pointers.
+The C++ implementation uses `std::variant` to distinguish leaves
+from branches. Only a branch owns children.
 
 ```cpp
-template<typename T, typename F>
-struct segtree {
-    T id;
-    F merge;
+struct Node;
+
+struct Leaf {
     T val;
-    std::unique_ptr<segtree> lc, rc;
+};
+
+struct Branch {
+    T val;
+    std::unique_ptr<Node> lc, rc;
+};
+
+struct Node {
+    std::variant<Leaf, Branch> data;
 
     // ...
 };
 ```
 
-A leaf has two null child pointers, whereas an internal node
-has two non-null child pointers. The monoid operation and identity element are supplied explicitly
-and stored in each node. Updates are performed in place, reusing the existing nodes
-without allocating new ones. Exclusive ownership through
-`std::unique_ptr` ensures automatic memory reclamation.
+The `segtree` class stores the root, the identity element, and the
+merge operation. Each recursive call uses the same merge operation
+by reference.
 
 ### Rust
 
@@ -193,18 +198,20 @@ the existing nodes without allocating new ones.
 
 | Property | Lean | C++ | Rust |
 | --- | --- | --- | --- |
-| Node representation | Inductive type | Struct | Enum |
+| Node representation | Inductive type | `std::variant` | Enum |
 | Child representation | Recursive values | `std::unique_ptr` | `Box` |
-| Leaf representation | `leaf` constructor | Null children | `Leaf` variant |
-| Internal node representation | `node` constructor | Non-null children | `Branch` variant |
+| Leaf representation | `leaf` constructor | `Leaf` alternative | `Leaf` variant |
+| Internal node representation | `branch` constructor | `Branch` alternative | `Branch` variant |
 | Monoid specification | `Monoid` typeclass | Explicit operation and identity | Explicit operation and identity |
-| Monoid storage | Typeclass instance | Per node | Per tree |
+| Monoid storage | Typeclass instance | Per tree | Per tree |
 | Build and update semantics | Functional | In-place mutation | In-place mutation |
 | Ownership | Managed by Lean | Exclusive | Exclusive |
 | Persistence | Yes | No | No |
 
-Despite differences in ownership and mutation semantics, the
-three implementations follow the same recursive algorithms.
+The three implementations distinguish the same two cases. A leaf
+stores a value. A branch stores a cached aggregate and two subtrees.
+Each implementation splits the input at the same position, descends
+into the same child on update, and merges query results from left to right.
 
 The C++ and Rust implementations are designed to produce
 the same abstract tree after an update as the functional
@@ -343,7 +350,7 @@ seg.build(&a);
 | Language | Signature |
 | --- | --- |
 | Lean | `SegTree.update t tl tr pos val` |
-| C++ | `void update(int tl, int tr, int pos, T new_val)` |
+| C++ | `void update(int tl, int tr, int pos, T val)` |
 | Rust | `update(&mut self, tl: usize, tr: usize, pos: usize, val: T)` |
 
 Assigns `val` to $a_{pos}$.

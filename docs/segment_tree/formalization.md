@@ -16,7 +16,7 @@ tree in left-to-right order.
 ```lean
 def SegTree.toList : SegTree α → List α
   | .leaf v => [v]
-  | .node _ lc rc => lc.toList ++ rc.toList
+  | .branch _ lc rc => lc.toList ++ rc.toList
 ```
 
 This provides an abstract sequence representation against which
@@ -32,7 +32,7 @@ internal nodes.
 ```lean
 def SegTree.aggregate [Monoid α] : SegTree α → α
   | .leaf v => v
-  | .node _ lc rc => lc.aggregate * rc.aggregate
+  | .branch _ lc rc => lc.aggregate * rc.aggregate
 ```
 
 ### Validity
@@ -44,7 +44,7 @@ are themselves valid.
 ```lean
 def SegTree.IsValid [Monoid α] : SegTree α → Prop
   | .leaf _ => True
-  | .node v lc rc =>
+  | .branch v lc rc =>
     v = lc.value * rc.value ∧
     lc.IsValid ∧ rc.IsValid
 ```
@@ -60,7 +60,7 @@ rather than the total number of nodes.
 ```lean
 def SegTree.size : SegTree α → Nat
   | .leaf _ => 1
-  | .node _ lc rc => lc.size + rc.size
+  | .branch _ lc rc => lc.size + rc.size
 ```
 
 ### Balance
@@ -72,7 +72,7 @@ or exactly one greater than that of its right subtree.
 ```lean
 def SegTree.IsBalanced : SegTree α → Prop
   | .leaf _ => True
-  | .node _ lc rc =>
+  | .branch _ lc rc =>
     lc.IsBalanced ∧ rc.IsBalanced ∧
     (lc.size = rc.size ∨ lc.size = rc.size + 1)
 ```
@@ -90,7 +90,7 @@ a leaf having height zero.
 ```lean
 def SegTree.height : SegTree α → Nat
   | .leaf _ => 0
-  | .node _ lc rc => max lc.height rc.height + 1
+  | .branch _ lc rc => max lc.height rc.height + 1
 ```
 
 A tree is height-balanced if both of its subtrees are
@@ -118,7 +118,7 @@ construction propositions use a monoid on $S$.
 
 The following theorems establish fundamental properties
 of the recursive representation. In the two subtree size propositions,
-$t$ abbreviates $\mathrm{node}(v,lc,rc)$.
+$t$ abbreviates $\mathrm{branch}(v,lc,rc)$.
 
 | Theorem | Proposition | Guarantee |
 | --- | --- | --- |
